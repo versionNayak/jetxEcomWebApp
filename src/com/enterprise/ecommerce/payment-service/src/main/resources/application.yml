@@ -1,17 +1,35 @@
-
 server:
- port: 8085
+  port: 8085
 spring:
- application:
-  name: payment-service
- kafka:
-  bootstrap-servers: localhost:9092
+  application:
+    name: payment-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/paymentsdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: user
+    password: pass
+  jpa:
+    hibernate:
+      ddl-auto: update
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: payment-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      missing-topics-fatal: false
 eureka:
- client:
-  service-url:
-   defaultZone: http://localhost:8761/eureka
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
 resilience4j.circuitbreaker:
- instances:
-  paymentCB:
-   slidingWindowSize: 5
-   failureRateThreshold: 50
+  instances:
+    paymentCB:
+      slidingWindowSize: 5
+      failureRateThreshold: 50
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
